@@ -4,12 +4,14 @@
 // @version      1.2
 // @description  Improves the reading experience on supported news and publishing sites.
 // @author       frrzyriq
+// @match        https://*/*
 // @match        https://medium.com/*
 // @match        https://*.medium.com/*
 // @match        https://*.nytimes.com/*
 // @match        https://*.washingtonpost.com/*
 // @match        https://*.bloomberg.com/*
 // @match        https://*.reuters.com/*
+// @match        https://*.economist.com/*
 // @grant        none
 // @run-at       document-end
 // @noframes
@@ -753,7 +755,7 @@
     }
     for (const methodName of ["pushState", "replaceState"]) {
       const originalMethod = history[methodName];
-      history[methodName] = function(...args) {
+      history[methodName] = function (...args) {
         const result = originalMethod.apply(this, args);
         dispatchNavigation();
         return result;
