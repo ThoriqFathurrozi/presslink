@@ -15,8 +15,9 @@ import {
     matchesSite
 } from './utils.js';
 
+
 function hasEconomistNews(pathname) {
-    const newsPattern = /\d{4}-\d{2}-\d{2}(?=\/?$)/
+    const newsPattern = /\d{4}\/\d{2}\/\d{2}/
     const paths = [
         '/news',
     ]
@@ -29,10 +30,10 @@ class EconomistAdapter extends BaseAdapter {
     selectors = {
         siteIdentifier:
             'head meta[property="og:site_name"][content="The Economist"]',
-        articleLink: 'a[data-testid="TitleLink"]',
-        cardMount: 'li, div[data-testid="common/single-section-blockStoryCard"],div[data-testid="VisualStoryContainer"]',
-        pageMount: 'main,#fusion-app',
-        heading: 'h1'
+        articleLink: 'a[data-analytics][class^="link_mb-teaser"]',
+        cardMount: 'div[data-mb-teaser-part="body"]',
+        pageMount: 'body',
+        heading: 'h3'
     };
 
     async match() {

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Presslink
 // @namespace    https://github.com/ThoriqFathurrozi/
-// @version      1.2
+// @version      1.3
 // @description  Improves the reading experience on supported news and publishing sites.
 // @author       frrzyriq
 // @match        https://*/*
@@ -682,13 +682,75 @@
   };
   var reuters_default = new ReutersAdapter();
 
+  // src/adapters/economist.js
+  function hasEconomistNews(pathname) {
+    const newsPattern = /\d{4}\/\d{2}\/\d{2}/;
+    const paths = [
+      "/news"
+    ];
+    return matchesArticlePath(pathname, newsPattern, paths);
+  }
+  var EconomistAdapter = class extends BaseAdapter {
+    constructor() {
+      super(...arguments);
+      __publicField(this, "name", "economist");
+      __publicField(this, "selectors", {
+        siteIdentifier: 'head meta[property="og:site_name"][content="The Economist"]',
+        articleLink: 'a[data-analytics][class^="link_mb-teaser"]',
+        cardMount: 'div[data-mb-teaser-part="body"]',
+        pageMount: "body",
+        heading: "h3"
+      });
+    }
+    async match() {
+      return matchesSite("economist.com", this.selectors.siteIdentifier);
+    }
+    isDetailPage() {
+      const pathname = window.location.pathname;
+      return !isExcludedNewsPath(pathname) && hasEconomistNews(pathname);
+    }
+    async getCards() {
+      const cards = getCardsFromLinks(
+        this.selectors.articleLink,
+        this.selectors.cardMount
+      );
+      return cards;
+    }
+    getCardUrl(card) {
+      return getArticleCardUrl(card, this.selectors.articleLink, hasEconomistNews);
+    }
+    async shouldProcessCard(card) {
+      return isOtherArticleUrl(this.getCardUrl(card));
+    }
+    async shouldProcessPage() {
+      return hasArticleHeading(this.isDetailPage(), this.selectors.heading);
+    }
+    async getPageMountPoint() {
+      return getRelativePageMount(this.selectors.pageMount);
+    }
+    getCardMountPoint(card) {
+      return setRelativePosition(card);
+    }
+    getLauncherOptions({ pageType }) {
+      return createSiteLauncherOptions("economist", pageType, {
+        name: pageType,
+        zIndex: 100
+      });
+    }
+    normalizeUrl(url) {
+      return normalizeArticleUrl(url);
+    }
+  };
+  var economist_default = new EconomistAdapter();
+
   // src/adapters/registry.js
   var ADAPTERS = [
     nyt_default,
     medium_default,
     wapos_default,
     bloomberg_default,
-    reuters_default
+    reuters_default,
+    economist_default
   ];
   async function resolveAdapter({
     logger = createLogger(CONFIG.debug)
@@ -755,7 +817,7 @@
     }
     for (const methodName of ["pushState", "replaceState"]) {
       const originalMethod = history[methodName];
-      history[methodName] = function (...args) {
+      history[methodName] = function(...args) {
         const result = originalMethod.apply(this, args);
         dispatchNavigation();
         return result;

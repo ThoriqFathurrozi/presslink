@@ -5,13 +5,15 @@ import NYTAdapter from './nyt.js';
 import WaPosAdapter from './wapos.js';
 import BloombergAdapter from './bloomberg.js';
 import ReutersAdapter from './reuters.js';
+import EconomistAdapter from './economist.js';
 
 export const ADAPTERS = [
     NYTAdapter,
     MediumAdapter,
     WaPosAdapter,
     BloombergAdapter,
-    ReutersAdapter
+    ReutersAdapter,
+    EconomistAdapter
 ];
 
 export async function resolveAdapter({
